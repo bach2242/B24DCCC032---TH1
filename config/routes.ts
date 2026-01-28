@@ -1,4 +1,7 @@
-﻿export default [
+﻿import route from "mock/route";
+import path from "path";
+
+export default [
 	{
 		path: '/user',
 		layout: false,
@@ -35,6 +38,23 @@
 		name: 'RandomUser',
 		component: './RandomUser',
 		icon: 'ArrowsAltOutlined',
+	},
+
+	{
+  		path: '/thuchanh01', 
+  		name: 'Thuc hanh 01',
+  		routes: [
+    		{
+      			path: '/thuchanh01/bai1', 
+      			name: 'Bai 1',
+      			component: './Bai1/',
+    		},
+    		{
+      			path: '/thuchanh01/bai2',
+      			name: 'Bai 2',
+      			component: './Bai2/',
+    		},
+  		],
 	},
 
 	// DANH MUC HE THONG
@@ -89,4 +109,5 @@
 	{
 		component: './exception/404',
 	},
+	
 ];
