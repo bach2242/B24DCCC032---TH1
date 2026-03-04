@@ -1,65 +1,89 @@
-import React, { useState, useEffect } from 'react';
-import { Card, Input, Button, Alert, Space, Typography } from 'antd';
+import { useState } from "react";
 
-const GuessNumberGame = () => {
-  const [targetNumber, setTargetNumber] = useState<number>(0);
-  const [guess, setGuess] = useState<string>('');
-  const [message, setMessage] = useState<string>('Hãy nhập một số từ 1 đến 100');
-  const [attempts, setAttempts] = useState<number>(0);
-  const [gameOver, setGameOver] = useState<boolean>(false);
+type GameHistory = {
+  Nguoichoi: string;
+  May: string;
+  Ketqua: string;
+};
 
-  // Khởi tạo trò chơi mới
-  const initGame = () => {
-    setTargetNumber(Math.floor(Math.random() * 100) + 1);
-    setAttempts(0);
-    setMessage('Trò chơi mới bắt đầu! Bạn có 10 lượt đoán.');
-    setGameOver(false);
-    setGuess('');
+export default function App() {
+  const choices = ["Kéo", "Búa", "Bao"];
+
+  const [Nguoichoi, setNguoichoi] = useState<string>("");
+  const [May, setMay] = useState<string>("");
+  const [Ketqua, setKetqua] = useState<string>("");
+  const [history, setHistory] = useState<GameHistory[]>([]);
+
+  const getMay = (): string => {
+    const randomIndex = Math.floor(Math.random() * 3);
+    return choices[randomIndex];
   };
 
-  useEffect(() => { initGame(); }, []);
+  const getResult = (Nguoichoi: string, May: string): string => {
+    if (Nguoichoi === May) return "Hòa";
 
-  const handleGuess = () => {
-    const num = parseInt(guess);
-    if (isNaN(num)) return;
-
-    const newAttempts = attempts + 1;
-    setAttempts(newAttempts);
-
-    if (num === targetNumber) {
-      setMessage('Chúc mừng! Bạn đã đoán đúng!');
-      setGameOver(true);
-    } else if (newAttempts >= 10) {
-      setMessage(`Bạn đã hết lượt! Số đúng là ${targetNumber}.`);
-      setGameOver(true);
-    } else if (num < targetNumber) {
-      setMessage('Bạn đoán quá thấp!');
-    } else {
-      setMessage('Bạn đoán quá cao!');
+    if (
+      (Nguoichoi === "Kéo" && May === "Bao") ||
+      (Nguoichoi === "Búa" && May === "Kéo") ||
+      (Nguoichoi === "Bao" && May === "Búa")
+    ) {
+      return "Thắng";
     }
-    setGuess('');
+
+    return "Thua";
+  };
+
+  const handleClick = (choice: string) => {
+    const computer = getMay();
+    const result = getResult(choice, computer);
+
+    setNguoichoi(choice);
+    setMay(computer);
+    setKetqua(result);
+
+    const newHistory: GameHistory = {
+      Nguoichoi: choice,
+      May: computer,
+      Ketqua: result,
+    };
+
+    setHistory((prev) => [newHistory, ...prev]);
   };
 
   return (
-    <Card title="Bài 1: Trò chơi đoán số (1-100)">
-      <Space direction="vertical" style={{ width: '100%' }}>
-        <Alert message={message} type={gameOver ? "info" : "warning"} showIcon />
-        <Typography.Text>Số lượt đã dùng: {attempts}/10</Typography.Text>
-        <Input 
-          type="number" 
-          value={guess} 
-          onChange={(e) => setGuess(e.target.value)}
-          disabled={gameOver}
-          placeholder="Nhập số của bạn..."
-          onPressEnter={handleGuess}
-        />
-        <Space>
-          <Button type="primary" onClick={handleGuess} disabled={gameOver}>Đoán</Button>
-          <Button onClick={initGame}>Chơi lại</Button>
-        </Space>
-      </Space>
-    </Card>
-  );
-};
+    <div style={{ textAlign: "center",marginTop: "50px" }}>
+      <h1>Trò chơi Oẳn Tù Tì</h1>
 
-export default GuessNumberGame;
+      <div>
+        {choices.map((choice) => (
+          <button
+            key={choice}
+            onClick={() => handleClick(choice)}
+            style={{ margin: "10px", padding: "10px 20px", fontSize: "16px" }}
+          >
+            {choice}
+          </button>
+        ))}
+      </div>
+
+      {Nguoichoi && (
+        <div style={{ marginTop: "20px" }}>
+          <h3>Bạn chọn: {Nguoichoi}</h3>
+          <h3>Máy chọn: {May}</h3>
+          <h3>Kết quả: {Ketqua}</h3>
+        </div>
+      )}
+
+      <div style={{ marginTop: "40px" }}>
+        <h2>Lịch sử trò chơi</h2>
+        <ul style={{ listStyle: "none", padding: 0 }}>
+          {history.map((game, index) => (
+            <li key={index}>
+              Bạn: {game.Nguoichoi} | Máy: {game.May} | Kết quả: {game.Ketqua}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
